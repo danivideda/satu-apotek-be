@@ -75,7 +75,6 @@ func (r *pharmaciesRepo) GetByOwnerID(ctx context.Context, ownerID int64) (*[]db
 }
 
 func (r *pharmaciesRepo) Create(ctx context.Context, ownerID int64, name string) (*dbsqlc.Pharmacy, error) {
-
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -91,7 +90,7 @@ func (r *pharmaciesRepo) Create(ctx context.Context, ownerID int64, name string)
 
 	alphabets, err := qtx.GetAlphabets(ctx)
 	if err != nil {
-		err := fmt.Errorf("sqids config not set, %s", err)
+		err := fmt.Errorf("%w: %w", ErrSqidsConfigNotSet, err)
 		return nil, err
 	}
 

@@ -178,3 +178,28 @@ func (p *Product) CreateConversionForProduct(ctx context.Context, input CreateCo
 
 	return productUnitConversions, nil
 }
+
+type CreateCategoryInput struct {
+	PharmacyID int64
+	Code       string
+	Name       string
+}
+
+type CreateCategoryOutput struct {
+	ID         int64
+	PharmacyID int64
+	Code       string
+	Name       string
+}
+
+func (p *Product) CreateCategory(ctx context.Context, in CreateCategoryInput) (*CreateCategoryOutput, error) {
+	category, err := p.productsRepo.CreateCategory(ctx, in.PharmacyID, in.Code, in.Name)
+	if err != nil {
+		if errors.Is(err, repository.ErrDuplicateValue) {
+			return nil, fmt.Errorf("%w: %w", ErrCreateItem, err)
+		}
+	}
+	categoryOutput := CreateCategoryOutput{ID: category.ID, PharmacyID: category.PharmacyID, Code: category.Code, Name: category.Name}
+
+	return &categoryOutput, nil
+}

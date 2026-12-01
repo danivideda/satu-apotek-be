@@ -7,15 +7,20 @@ import (
 )
 
 type Config struct {
-	Addr string
-	DB   dbConfig
-	CORS CORSConfig
-	Auth AuthConfig
-	Job  JobConfig
+	Addr        string
+	DB          dbConfig
+	SqidsConfig sqidsConfig
+	CORS        CORSConfig
+	Auth        AuthConfig
+	Job         JobConfig
 }
 
 type dbConfig struct {
 	URL string
+}
+
+type sqidsConfig struct {
+	Alphabets string
 }
 
 type CORSConfig struct {
@@ -43,6 +48,7 @@ func Load() Config {
 		DB: dbConfig{
 			URL: env.GetString("DATABASE_URL", "postgres://admin:adminpassword@localhost/satuapotek?sslmode=disable"),
 		},
+		SqidsConfig: sqidsConfig{Alphabets: env.GetString("SQIDS", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")},
 		CORS: CORSConfig{
 			Origins: env.GetStringList("CORS_ALLOW_ADDR", []string{"http://localhost:3000", "http://localhost:4173"}),
 		},

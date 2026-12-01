@@ -30,4 +30,4 @@ migrate-goto version:
 
 # Seed the database
 seed:
-    @go run cmd/migrate/seed/*.go
+    @go run cmd/seed/*.go

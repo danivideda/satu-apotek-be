@@ -19,9 +19,11 @@ CREATE TABLE IF NOT EXISTS pharmacies(
 
 CREATE TABLE IF NOT EXISTS users(
     id bigserial PRIMARY KEY,
-    username text UNIQUE NOT NULL,
+    username text NOT NULL,
     password_hash text NOT NULL,
     pharmacy_id bigint NOT NULL REFERENCES pharmacies,
     created_at timestamptz NOT NULL DEFAULT NOW(),
-    updated_at timestamptz NOT NULL DEFAULT NOW()
+    updated_at timestamptz NOT NULL DEFAULT NOW(),
+
+    UNIQUE (username, pharmacy_id)
 );

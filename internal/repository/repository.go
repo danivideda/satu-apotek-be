@@ -77,6 +77,8 @@ type ProductsRepository interface {
 	GetByPharmacyID(ctx context.Context, pharmacyID int64, offset, limit int32) (*[]dbsqlc.ProductsGetByPharmacyIDRow, error)
 	GetTotalByPharmacyID(ctx context.Context, pharmacyID int64) (*int64, error)
 	Create(ctx context.Context, in CreateProductInput) (*dbsqlc.Product, error)
+
+	CreateCategory(ctx context.Context, pharmacyID int64, code, name string) (*dbsqlc.ProductCategory, error)
 }
 
 type ProductUnitsRepository interface {

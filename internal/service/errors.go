@@ -13,4 +13,5 @@ var (
 	ErrPharmacyCodeExpiredOrNotFound = errors.New("code not found or expired")
 
 	ErrCreateItem = errors.New("cannot create new item")
+	ErrUserAlreadyExists = errors.New("user already exists")
 )

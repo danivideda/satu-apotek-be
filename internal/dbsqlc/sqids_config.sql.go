@@ -19,3 +19,14 @@ func (q *Queries) GetAlphabets(ctx context.Context) (string, error) {
 	err := row.Scan(&alphabets)
 	return alphabets, err
 }
+
+const sqidsConfigSet = `-- name: SqidsConfigSet :exec
+INSERT INTO sqids_config (alphabets)
+SELECT $1
+WHERE (SELECT COUNT(*) FROM sqids_config) = 0
+`
+
+func (q *Queries) SqidsConfigSet(ctx context.Context, alphabets string) error {
+	_, err := q.db.Exec(ctx, sqidsConfigSet, alphabets)
+	return err
+}

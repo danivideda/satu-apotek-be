@@ -88,8 +88,27 @@ func (r *productsRepo) Create(ctx context.Context, in CreateProductInput) (*dbsq
 
 	product, err := r.queries.ProductsCreate(ctx, params)
 	if err != nil {
+		if isDuplicateError(err) {
+			return nil, ErrDuplicateValue
+		}
 		return nil, err
 	}
 
 	return &product, nil
+}
+
+func (r *productsRepo) CreateCategory(ctx context.Context, pharmacyID int64, code, name string) (*dbsqlc.ProductCategory, error) {
+	cateogry, err := r.queries.ProductCategoriesCreate(ctx, dbsqlc.ProductCategoriesCreateParams{
+		PharmacyID: pharmacyID,
+		Code:       code,
+		Name:       name,
+	})
+	if err != nil {
+		if isDuplicateError(err) {
+			return nil, ErrDuplicateValue
+		}
+		return nil, err
+	}
+
+	return &cateogry, nil
 }
