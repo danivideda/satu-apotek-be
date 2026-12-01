@@ -47,7 +47,10 @@ docker compose up -d
 # 5. Run migrations
 just migrate-up
 
-# 6. Start the API (live reload)
+# 6. (Optional) Seed sample data
+just seed
+
+# 7. Start the API (live reload)
 air
 # or without air:
 # go run ./cmd/api/*.go
@@ -120,6 +123,29 @@ just migrate-force 7
 
 `just` recipes are defined in `.justfile`.
 
+### Seed
+
+Sample data is seeded via `cmd/seed/` (run after migrations).
+
+```bash
+just seed
+# equivalent to: go run cmd/seed/*.go
+```
+
+What gets seeded:
+
+| Entity                    | Details                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Owners                    | 2 owners (`seed1@gmail.com` / `seed2@gmail.com`, password `password123`) |
+| Pharmacies                | Several pharmacies owned by the seed owners                             |
+| Users                     | 2 users per pharmacy (`user1` / `user2`, password `123456`)             |
+| Product categories        | OB / OK / OBT per pharmacy                                              |
+| Product units             | Random mix of small / medium / large units per pharmacy                 |
+| Products                  | ~50 products per pharmacy (from templates)                              |
+| Product unit conversions  | Base unit → large unit conversion for each product                      |
+
+Re-running the seeder on an already-seeded DB will fail on unique constraints (owners, usernames, etc.). Wipe the volume (`docker compose down -v`) and re-migrate if you need a clean seed.
+
 ### sqlc
 
 SQL queries live in `internal/dbsqlc/queries/`.  
@@ -147,6 +173,7 @@ just                  # list all recipes
 just migrate-up
 just migrate-down 1
 just migrate-version
+just seed             # seed sample data (after migrate-up)
 
 # Install / reinstall tools
 ./bin/install_tools
@@ -156,26 +183,31 @@ just migrate-version
 
 ```markdown
 cmd/
-├── api/ # HTTP server entrypoint
-└── migrate/ # migration files + (future) seed
+├── api/     # HTTP server entrypoint
+├── cron/    # background job runner
+├── migrate/ # migration files
+└── seed/    # database seeder (owners, pharmacies, users, products, …)
 internal/
-├── db/ # pgx connection helper
-├── dbsqlc/ # generated sqlc code + raw queries
-├── env/ # env helpers
+├── config/  # config loading
+├── db/      # pgx connection helper
+├── dbsqlc/  # generated sqlc code + raw queries
+├── env/     # env helpers
 ├── http/
-│ ├── handler/ # HTTP handlers
-│ ├── middleware/ # auth, CSRF, guards
-│ ├── jwt/ # leftover JWT helpers (currently unused)
-│ └── json/ # response helpers
-├── repository/ # data access + in-memory session cache
-├── service/ # business logic (cookies, CSRF, etc.)
-└── job/ # background jobs (gocron)
-bin/ # local tool binaries
+│   ├── cookie/     # Set-Cookie helpers
+│   ├── csrf/       # CSRF HMAC
+│   ├── handler/    # HTTP handlers
+│   ├── middleware/ # auth, CSRF, guards
+│   ├── jwt/        # leftover JWT helpers (currently unused)
+│   └── json/       # response helpers
+├── repository/     # data access + in-memory session cache
+├── service/        # business logic (auth, session, product, …)
+└── job/            # background jobs (gocron)
+bin/                # local tool binaries
 ```
 
 ## Notes
 
 - Auth uses **HttpOnly session cookies** + **CSRF cookies**. Sessions are stored in Postgres and cached in-memory.
 - Background jobs (expired session cleanup, apotek code expiry) are controlled by `RUN_JOB=true` and the `CRON_DURATION_*` variables.
-- The `seed` recipe exists in `.justfile` but the seed implementation is not present yet.
+- Seed lives in `cmd/seed/` and is invoked with `just seed` (see Database → Seed above).
 - Frontend CORS is currently allowed for `http://localhost:3000` and `http://localhost:4173`.
