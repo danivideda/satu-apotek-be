@@ -19,8 +19,8 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id, pharmacy_id, name, sku
 type ProductsCreateParams struct {
 	PharmacyID    int64          `json:"pharmacy_id"`
 	Name          string         `json:"name"`
-	Sku           pgtype.Text    `json:"sku"`
-	Barcode       pgtype.Text    `json:"barcode"`
+	Sku           string         `json:"sku"`
+	Barcode       string         `json:"barcode"`
 	CategoryID    pgtype.Int8    `json:"category_id"`
 	BaseUnitID    pgtype.Int8    `json:"base_unit_id"`
 	MinStock      int32          `json:"min_stock"`
@@ -77,8 +77,8 @@ type ProductsGetByIDRow struct {
 	ID            int64          `json:"id"`
 	PharmacyID    int64          `json:"pharmacy_id"`
 	Name          string         `json:"name"`
-	Sku           pgtype.Text    `json:"sku"`
-	Barcode       pgtype.Text    `json:"barcode"`
+	Sku           string         `json:"sku"`
+	Barcode       string         `json:"barcode"`
 	MinStock      int32          `json:"min_stock"`
 	BaseSellPrice pgtype.Numeric `json:"base_sell_price"`
 	BaseUnitName  pgtype.Text    `json:"base_unit_name"`

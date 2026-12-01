@@ -55,8 +55,8 @@ type Product struct {
 	ID            int64              `json:"id"`
 	PharmacyID    int64              `json:"pharmacy_id"`
 	Name          string             `json:"name"`
-	Sku           pgtype.Text        `json:"sku"`
-	Barcode       pgtype.Text        `json:"barcode"`
+	Sku           string             `json:"sku"`
+	Barcode       string             `json:"barcode"`
 	CategoryID    pgtype.Int8        `json:"category_id"`
 	BaseUnitID    pgtype.Int8        `json:"base_unit_id"`
 	MinStock      int32              `json:"min_stock"`

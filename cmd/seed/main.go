@@ -388,14 +388,13 @@ func seedProducts(
 
 			price := t.BaseSellPrice
 			sku := fmt.Sprintf("%s-%d", t.SKUPrefix, pharmacy.ID)
-			// Make barcode unique per product + pharmacy
-			barcode := fmt.Sprintf("8999999%05d%02d", pharmacy.ID, i+1)
+			barcode := fmt.Sprintf("8999999%05d%02d", pharmacy.ID, i+1) // Make barcode unique per product + pharmacy
 
 			input := service.CreateProductInput{
 				PharmacyID:    pharmacy.ID,
 				Name:          t.Name,
-				SKU:           &sku,
-				Barcode:       &barcode,
+				SKU:           sku,
+				Barcode:       barcode,
 				CategoryID:    &cat.ID,
 				BaseUnitID:    &unit.ID,
 				MinStock:      t.MinStock,

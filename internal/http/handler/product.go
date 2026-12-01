@@ -102,7 +102,7 @@ func (h *productHandler) GetAllByPharmacyID(w http.ResponseWriter, r *http.Reque
 
 		size, err = strconv.Atoi(query.Get("size"))
 		if err != nil {
-			json.ResponseBadRequest(w, r ,err)
+			json.ResponseBadRequest(w, r, err)
 			return
 		}
 	}
@@ -136,8 +136,8 @@ func (h *productHandler) Create(w http.ResponseWriter, r *http.Request) {
 	// Get payload of product information
 	var payload struct {
 		Name          string  `json:"name" validate:"required"`
-		SKU           *string `json:"sku"`
-		Barcode       *string `json:"barcode"`
+		SKU           string  `json:"sku"`
+		Barcode       string  `json:"barcode"`
 		CategoryID    *int64  `json:"category_id" validate:"required"`
 		BaseUnitID    *int64  `json:"base_unit_id" validate:"required"`
 		MinStock      int32   `json:"min_stock"`

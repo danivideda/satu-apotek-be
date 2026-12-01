@@ -36,8 +36,8 @@ func (p *Product) GetDetailByID(ctx context.Context, productID int64) (*ProductD
 type ProductItem struct {
 	ID            int64         `json:"id"`
 	Name          string        `json:"name"`
-	Sku           *string       `json:"sku"`
-	Barcode       *string       `json:"barcode"`
+	Sku           string        `json:"sku"`
+	Barcode       string        `json:"barcode"`
 	MinStock      int32         `json:"min_stock"`
 	BaseSellPrice string        `json:"base_sell_price"`
 	IsActive      bool          `json:"is_active"`
@@ -69,10 +69,10 @@ func (p *Product) GetAllByPharmacyID(ctx context.Context, pharmacyID int64, page
 	var productList []ProductItem
 	for _, item := range *products {
 		productItem := ProductItem{
-			ID:   item.Product.ID,
-			Name: item.Product.Name,
-			// Sku:           &item.CategoryCode.String,
-			// Barcode:       &item.Product.Barcode.String,
+			ID:            item.Product.ID,
+			Name:          item.Product.Name,
+			Sku:           item.Product.Sku,
+			Barcode:       item.Product.Barcode,
 			MinStock:      item.Product.MinStock,
 			BaseSellPrice: numericToString(item.Product.BaseSellPrice),
 			IsActive:      item.Product.IsActive,
@@ -80,14 +80,6 @@ func (p *Product) GetAllByPharmacyID(ctx context.Context, pharmacyID int64, page
 			// BaseUnit:      &BaseUnitItem{},
 			CreatedAt: item.Product.CreatedAt.Time,
 			UpdatedAt: item.Product.UpdatedAt.Time,
-		}
-
-		if item.Product.Sku.Valid {
-			productItem.Sku = &item.Product.Sku.String
-		}
-
-		if item.Product.Barcode.Valid {
-			productItem.Barcode = &item.Product.Barcode.String
 		}
 
 		if item.Product.CategoryID.Valid {
@@ -120,8 +112,8 @@ func (p *Product) GetAllByPharmacyID(ctx context.Context, pharmacyID int64, page
 type CreateProductInput struct {
 	PharmacyID    int64
 	Name          string
-	SKU           *string
-	Barcode       *string
+	SKU           string
+	Barcode       string
 	CategoryID    *int64
 	BaseUnitID    *int64
 	MinStock      int32

@@ -49,8 +49,8 @@ func (r *productsRepo) GetTotalByPharmacyID(ctx context.Context, pharmacyID int6
 type CreateProductInput struct {
 	PharmacyID    int64
 	Name          string
-	SKU           *string
-	Barcode       *string
+	SKU           string
+	Barcode       string
 	CategoryID    *int64
 	BaseUnitID    *int64
 	MinStock      int32
@@ -62,16 +62,12 @@ func (r *productsRepo) Create(ctx context.Context, in CreateProductInput) (*dbsq
 	params := dbsqlc.ProductsCreateParams{
 		PharmacyID: in.PharmacyID,
 		Name:       in.Name,
+		Sku:        in.SKU,
+		Barcode:    in.Barcode,
 		MinStock:   in.MinStock,
 		IsActive:   in.IsActive,
 	}
 
-	if in.SKU != nil {
-		params.Sku = pgtype.Text{String: *in.SKU, Valid: true}
-	}
-	if in.Barcode != nil {
-		params.Barcode = pgtype.Text{String: *in.Barcode, Valid: true}
-	}
 	if in.CategoryID != nil {
 		params.CategoryID = pgtype.Int8{Int64: *in.CategoryID, Valid: true}
 	}

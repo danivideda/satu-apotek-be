@@ -3,6 +3,7 @@ export GOBIN=$PWD/bin
 export PATH=$GOBIN:$PATH
 
 export ADDR=":8080"
+export CORS_ALLOW_ADDR="http://localhost:3000,http://localhost:4173,http://192.168.*"
 
 # postgres database
 postgres_addr="admin:adminpassword@localhost/satuapotek?sslmode=disable"
@@ -27,9 +28,12 @@ export USER_SESSION_TTL="10m" # 7 days
 export PHARMACY_SESSION_TTL="168h" # 7 days
 
 # CRON Duration
-export RUN_JOB=false
-export CRON_DURATION_DEL_EXP_SESSION="10s"
-export CRON_DURATION_CLEAR_APTK_CODE="10s"
+export RUN_JOB=true
+export CRON_DURATION_DEL_EXP_SESSION="5s"
+export CRON_DURATION_CLEAR_APTK_CODE="5s"
 
 # CSRF secret
-export CSRF_SECRET="gkeidgVznqRuazfmqVXuwdcNY4doNAafAi5MBmHDBcc="
+export CSRF_SECRET="secret="
+
+# sqids config
+export SQIDS="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"

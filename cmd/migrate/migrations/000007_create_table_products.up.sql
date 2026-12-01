@@ -32,8 +32,8 @@ CREATE TABLE IF NOT EXISTS products (
   pharmacy_id bigint NOT NULL REFERENCES pharmacies(id),
 
   name text NOT NULL,
-  sku text,
-  barcode text,
+  sku text NOT NULL,
+  barcode text NOT NULL,
   category_id bigint REFERENCES product_categories(id),
   base_unit_id bigint REFERENCES product_units(id),
   min_stock int NOT NULL DEFAULT 0,
