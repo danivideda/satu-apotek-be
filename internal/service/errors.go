@@ -14,4 +14,6 @@ var (
 
 	ErrCreateItem = errors.New("cannot create new item")
 	ErrUserAlreadyExists = errors.New("user already exists")
+
+	ErrAppIDNotFound = errors.New("appID not found")
 )

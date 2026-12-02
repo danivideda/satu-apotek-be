@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -46,7 +45,7 @@ func (r *pharmaciesRepo) GetByAppIDForOwner(ctx context.Context, appID string, o
 		OwnerID: ownerID,
 	})
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if isNotFoundError(err) {
 			return nil, ErrNotFound
 		}
 		return nil, err

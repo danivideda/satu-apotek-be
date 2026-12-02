@@ -32,7 +32,8 @@ func main() {
 
 	sessionSvc := service.NewSession(cfg.Auth, c, r.OwnerSessions, r.UserSessions, r.PharmacySessions, r.Users, r.Pharmacies)
 	authSvc := service.NewAuth(r.Owners, r.Users, r.Pharmacies, sessionSvc)
-	userSvc := service.NewUser(r.Users)
+	pharmacySvc := service.NewPharmacy(r.Pharmacies)
+	userSvc := service.NewUser(r.Users, pharmacySvc)
 	productSvc := service.NewProduct(r.Products, r.ProductUnits)
 
 	// Set Sqids config
@@ -101,9 +102,10 @@ func seedOwner(ctx context.Context, authSvc *service.Auth) []ownerSeed {
 }
 
 type pharmacySeed struct {
-	ID    int64
-	Name  string
-	AppID string
+	ID      int64
+	OwnerID int64
+	Name    string
+	AppID   string
 }
 
 func seedPharmacy(ctx context.Context, owners []ownerSeed, pharmacyRepo repository.PharmaciesRepository) []pharmacySeed {
@@ -122,10 +124,13 @@ func seedPharmacy(ctx context.Context, owners []ownerSeed, pharmacyRepo reposito
 				log.Fatal(err)
 			}
 
+			fmt.Println(pharmacy)
+
 			result = append(result, pharmacySeed{
-				ID:    pharmacy.ID,
-				Name:  pharmacy.Name,
-				AppID: pharmacy.AppID,
+				ID:      pharmacy.ID,
+				OwnerID: owner.ID,
+				Name:    pharmacy.Name,
+				AppID:   pharmacy.AppID,
 			})
 		}
 	}
@@ -141,14 +146,17 @@ type userSeed struct {
 func seedUsers(ctx context.Context, userSvc *service.User, pharmacySeed []pharmacySeed) []userSeed {
 	var result []userSeed
 
-	seeds := [][]string{
+	seeds := []struct {
+		Username string
+		Password string
+	}{
 		{"user1", "123456"},
 		{"user2", "123456"},
 	}
 
 	for _, pharmacy := range pharmacySeed {
 		for _, seed := range seeds {
-			user, err := userSvc.Create(ctx, seed[0], seed[1], pharmacy.ID)
+			user, err := userSvc.Create(ctx, seed.Username, seed.Password, pharmacy.AppID, pharmacy.OwnerID)
 			if err != nil {
 				log.Fatal(err)
 			}

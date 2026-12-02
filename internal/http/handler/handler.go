@@ -22,11 +22,11 @@ type Handler struct {
 
 var cookie = c.New()
 
-func New(repo repository.Repository, cfg config.Config, authSvc *service.Auth, productSvc *service.Product) Handler {
+func New(repo repository.Repository, cfg config.Config, authSvc *service.Auth, productSvc *service.Product, userSvc *service.User) Handler {
 	return Handler{
 		Auth:     newAuthHandler(authSvc),
 		Owner:    newOwnerHandler(repo),
-		User:     newUserHandler(repo),
+		User:     newUserHandler(repo, userSvc),
 		Pharmacy: newPharmacyHandler(repo, cfg.Auth.PharmacySessionTTL),
 		Product:  newProductHandler(productSvc),
 	}

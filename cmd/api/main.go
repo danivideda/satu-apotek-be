@@ -30,9 +30,11 @@ func main() {
 
 	sessionSvc := service.NewSession(cfg.Auth, r.CacheStore, r.OwnerSessions, r.UserSessions, r.PharmacySessions, r.Users, r.Pharmacies)
 	authSvc := service.NewAuth(r.Owners, r.Users, r.Pharmacies, sessionSvc)
+	pharmacySvc := service.NewPharmacy(r.Pharmacies)
+	userSvc	:= service.NewUser(r.Users, pharmacySvc)
 	productSvc := service.NewProduct(r.Products, r.ProductUnits)
 
-	h := handler.New(r, cfg, authSvc, productSvc)
+	h := handler.New(r, cfg, authSvc, productSvc, userSvc)
 	md := middleware.New(r, cfg)
 
 	app := &application{
