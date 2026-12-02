@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/danivideda/satu-apotek-be/internal/http/json"
@@ -109,6 +110,29 @@ func (m *AppMiddleware) AuthUser(next http.Handler) http.Handler {
 			default:
 				json.ResponseInternalServerError(w, r, err)
 			}
+			return
+		}
+
+		// Check if user belongs to current Auth'd Pharmacy
+		authPharmacy, err := AuthPharmacyFromCtx(ctx)
+		if err != nil {
+			json.ResponseInternalServerError(w, r, err)
+			return
+		}
+		userExists := slices.ContainsFunc(authPharmacy.Users, func(user repository.UserCacheValue) bool {
+			if user.ID == userSession.UserID {
+				return true
+			}
+			return false
+		})
+
+		if !userExists {
+			cookie.User.DeleteSession(w)
+			if err := m.sessionSvc.DeleteUser(ctx, userSession.ID); err != nil {
+				json.ResponseInternalServerError(w, r, err)
+				return
+			}
+			json.ResponseUnauthorized(w, r, ErrUserNotInAuthdPharmacy)
 			return
 		}
 
