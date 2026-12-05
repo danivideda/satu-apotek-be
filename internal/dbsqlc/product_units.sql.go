@@ -37,6 +37,7 @@ func (q *Queries) ProductUnitsCreate(ctx context.Context, arg ProductUnitsCreate
 const productUnitsGetByPharmacyID = `-- name: ProductUnitsGetByPharmacyID :many
 SELECT id, pharmacy_id, label, name, created_at, updated_at FROM product_units
 WHERE pharmacy_id = $1
+ORDER BY "name" ASC
 `
 
 func (q *Queries) ProductUnitsGetByPharmacyID(ctx context.Context, pharmacyID int64) ([]ProductUnit, error) {

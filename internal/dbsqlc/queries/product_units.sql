@@ -1,6 +1,7 @@
 -- name: ProductUnitsGetByPharmacyID :many
 SELECT * FROM product_units
-WHERE pharmacy_id = @pharmacy_id;
+WHERE pharmacy_id = @pharmacy_id
+ORDER BY "name" ASC;
 
 
 -- name: ProductUnitsCreate :one
