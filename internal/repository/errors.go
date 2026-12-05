@@ -11,6 +11,9 @@ var (
 	ErrNotFound          = errors.New("not found")
 	ErrSqidsConfigNotSet = errors.New("sqids config not set")
 	ErrDuplicateValue    = errors.New("duplicate value")
+
+	ErrCacheMiss = errors.New("cache not found")
+	ErrCacheTypeAssertionMissmatch = errors.New("cache type assertion missmatch")
 )
 
 func isDuplicateError(err error) bool {
