@@ -75,12 +75,15 @@ type ownerSeed struct {
 }
 
 func seedOwner(ctx context.Context, authSvc *service.Auth) []ownerSeed {
-	seeds := [2][3]string{
+	seeds := [5][3]string{
 		{"seed1", "seed1@gmail.com", "password123"},
 		{"seed2", "seed2@gmail.com", "password123"},
+		{"seed3", "seed3@gmail.com", "password123"},
+		{"seed4", "seed4@gmail.com", "password123"},
+		{"seed5", "seed5@gmail.com", "password123"},
 	}
 
-	result := make([]ownerSeed, 0, 2)
+	result := make([]ownerSeed, 0, len(seeds))
 
 	for _, item := range seeds {
 		username := item[0]
@@ -109,16 +112,15 @@ type pharmacySeed struct {
 }
 
 func seedPharmacy(ctx context.Context, owners []ownerSeed, pharmacyRepo repository.PharmaciesRepository) []pharmacySeed {
-	result := make([]pharmacySeed, 0, 4)
-
-	// each lines is for 1 owner
-	seeds := [2][]string{
-		{"Apotek 6 Sepuluh Kelud", "Apotek 6 Sepuluh Kroya", "Apotek 6 Sepuluh Yogyakarta"},
-		{"Apotek Maju Jaya", "Apotek Maju Jaya 2"},
-	}
+	const pharmaciesPerOwner = 5
+	result := make([]pharmacySeed, 0, len(owners)*pharmaciesPerOwner)
 
 	for idx, owner := range owners {
-		for _, name := range seeds[idx] {
+		start := idx * pharmaciesPerOwner
+		end := start + pharmaciesPerOwner
+		names := pharmacyNames[start:end]
+
+		for _, name := range names {
 			pharmacy, err := pharmacyRepo.Create(ctx, owner.ID, name)
 			if err != nil {
 				log.Fatal(err)
@@ -152,6 +154,9 @@ func seedUsers(ctx context.Context, userSvc *service.User, pharmacySeed []pharma
 	}{
 		{"user1", "123456"},
 		{"user2", "123456"},
+		{"user3", "123456"},
+		{"user4", "123456"},
+		{"user5", "123456"},
 	}
 
 	for _, pharmacy := range pharmacySeed {
