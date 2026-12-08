@@ -1,7 +1,7 @@
 # ===== Builder =====
 FROM golang:1.25.3-alpine AS builder
 
-RUN apk add --no-cache git curl ca-certificates
+RUN apk add --no-cache git curl ca-certificates bash
 
 # Install just
 RUN curl -fsSL https://just.systems/install.sh | bash -s -- --to /usr/local/bin
