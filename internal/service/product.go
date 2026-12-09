@@ -11,19 +11,20 @@ import (
 )
 
 type Product struct {
-	productsRepo     repository.ProductsRepository
-	productUnitsRepo repository.ProductUnitsRepository
+	productsRepo               repository.ProductsRepository
+	productUnitsRepo           repository.ProductUnitsRepository
+	productUnitConversionsRepo repository.ProductUnitConversionsRepository
 }
 
-func NewProduct(productsRepo repository.ProductsRepository, productUnitsRepo repository.ProductUnitsRepository) *Product {
-	return &Product{productsRepo, productUnitsRepo}
+func NewProduct(productsRepo repository.ProductsRepository, productUnitsRepo repository.ProductUnitsRepository, productUnitConversionsRepo repository.ProductUnitConversionsRepository) *Product {
+	return &Product{productsRepo, productUnitsRepo, productUnitConversionsRepo}
 }
 
 type ProductDetail struct {
 	*dbsqlc.ProductsGetByIDRow
 }
 
-func (p *Product) GetDetailByID(ctx context.Context, productID int64) (*ProductDetail, error) {
+func (p *Product) GetByID(ctx context.Context, productID int64) (*ProductDetail, error) {
 	product, err := p.productsRepo.GetByID(ctx, productID)
 	if err != nil {
 		return nil, err
@@ -142,7 +143,7 @@ func (p *Product) GetAllUnitByPharmacyID(ctx context.Context, pharmacyID int64) 
 	return productUnits, err
 }
 
-func (p *Product) CreateUnitByPharmacyID(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error) {
+func (p *Product) CreateUnitForPharmacyID(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error) {
 	productUnit, err := p.productUnitsRepo.Create(ctx, pharmacyID, name, label)
 	if err != nil {
 		if errors.Is(err, repository.ErrDuplicateValue) {
@@ -153,14 +154,19 @@ func (p *Product) CreateUnitByPharmacyID(ctx context.Context, pharmacyID int64, 
 	return productUnit, nil
 }
 
-type CreateConversionForProductInput struct {
+func (p *Product) DeleteUnitByUnitIDAndPharmacyID(ctx context.Context, unitID, pharmacyID int64) error {
+	err := p.productUnitsRepo.Delete(ctx, unitID, pharmacyID)
+	return err
+}
+
+type CreateUnitConversionInput struct {
 	ProductID          int64 `json:"product_id" validate:"required,number"`
 	UnitID             int64 `json:"unit_id" validate:"required,number"`
 	QuantityInBaseUnit int32 `json:"quantity_in_base_unit" validate:"required,number"`
 }
 
-func (p *Product) CreateConversionForProduct(ctx context.Context, input CreateConversionForProductInput) (*dbsqlc.ProductUnitConversion, error) {
-	productUnitConversions, err := p.productUnitsRepo.CreateConversionForProduct(ctx, input.ProductID, input.UnitID, input.QuantityInBaseUnit)
+func (p *Product) CreateUnitConversionForProductID(ctx context.Context, input CreateUnitConversionInput) (*dbsqlc.ProductUnitConversion, error) {
+	productUnitConversions, err := p.productUnitConversionsRepo.CreateForProductID(ctx, input.ProductID, input.UnitID, input.QuantityInBaseUnit)
 	if err != nil {
 		if errors.Is(err, repository.ErrDuplicateValue) {
 			return nil, fmt.Errorf("%w: %w", ErrCreateItem, err)

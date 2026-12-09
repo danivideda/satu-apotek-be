@@ -39,18 +39,10 @@ func (r *productUnitsRepo) Create(ctx context.Context, pharmacyID int64, name, l
 	return &productUnit, nil
 }
 
-func (r *productUnitsRepo) CreateConversionForProduct(ctx context.Context, productID, unitID int64, quantityInBaseUnit int32) (*dbsqlc.ProductUnitConversion, error) {
-	productUnitConversions, err := r.queries.ProductUnitConversionsCreate(ctx, dbsqlc.ProductUnitConversionsCreateParams{
-		ProductID:          productID,
-		UnitID:             unitID,
-		QuantityInBaseUnit: quantityInBaseUnit,
+func (r *productUnitsRepo) Delete(ctx context.Context, unitID, pharmacyID int64) error {
+	err := r.queries.ProductUnitsDelete(ctx, dbsqlc.ProductUnitsDeleteParams{
+		UnitID:     unitID,
+		PharmacyID: pharmacyID,
 	})
-	if err != nil {
-		if isDuplicateError(err) {
-			return nil, ErrDuplicateValue
-		}
-		return nil, err
-	}
-
-	return &productUnitConversions, nil
+	return err
 }

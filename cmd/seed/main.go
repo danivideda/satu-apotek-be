@@ -34,7 +34,7 @@ func main() {
 	authSvc := service.NewAuth(r.Owners, r.Users, r.Pharmacies, sessionSvc)
 	pharmacySvc := service.NewPharmacy(r.Pharmacies)
 	userSvc := service.NewUser(r.Users, pharmacySvc)
-	productSvc := service.NewProduct(r.Products, r.ProductUnits)
+	productSvc := service.NewProduct(r.Products, r.ProductUnits, r.ProductUnitConversions)
 
 	// Set Sqids config
 	if err := q.SqidsConfigSet(ctx, cfg.SqidsConfig.Alphabets); err != nil {
@@ -281,7 +281,7 @@ func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmaci
 		largeUnits := pickRandom(largeUnitSeeds, 3)
 
 		for _, unit := range smallUnits {
-			pUnit, err := productSvc.CreateUnitByPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
+			pUnit, err := productSvc.CreateUnitForPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -296,7 +296,7 @@ func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmaci
 		}
 
 		for _, unit := range mediumUnits {
-			pUnit, err := productSvc.CreateUnitByPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
+			pUnit, err := productSvc.CreateUnitForPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -311,7 +311,7 @@ func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmaci
 		}
 
 		for _, unit := range largeUnits {
-			pUnit, err := productSvc.CreateUnitByPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
+			pUnit, err := productSvc.CreateUnitForPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -469,7 +469,7 @@ func seedProductUnitConversions(ctx context.Context, productSvc *service.Product
 		// pick random large unit type
 		randomUnit := productUnitLarge[rand.Int()%len(productUnitLarge)]
 
-		conversion, err := productSvc.CreateConversionForProduct(ctx, service.CreateConversionForProductInput{
+		conversion, err := productSvc.CreateUnitConversionForProductID(ctx, service.CreateUnitConversionInput{
 			ProductID:          product.ID,
 			UnitID:             randomUnit.ID,
 			QuantityInBaseUnit: randomQty,

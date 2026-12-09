@@ -15,8 +15,10 @@ type Repository struct {
 	UserSessions     UserSessionsRepository
 	PharmacySessions PharmacySessionsRepository
 	Pharmacies       PharmaciesRepository
-	Products         ProductsRepository
-	ProductUnits     ProductUnitsRepository
+
+	Products               ProductsRepository
+	ProductUnits           ProductUnitsRepository
+	ProductUnitConversions ProductUnitConversionsRepository
 
 	CacheStore *CacheStore
 }
@@ -84,21 +86,29 @@ type ProductsRepository interface {
 type ProductUnitsRepository interface {
 	GetByPharmacyID(ctx context.Context, pharmacyID int64) (*[]dbsqlc.ProductUnit, error)
 	Create(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error)
-	CreateConversionForProduct(ctx context.Context, productID, unitID int64, quantityInBaseUnit int32) (*dbsqlc.ProductUnitConversion, error)
+	Delete(ctx context.Context, unitID, pharmacyID int64) error
+}
+
+type ProductUnitConversionsRepository interface {
+	CreateForProductID(ctx context.Context, productID, unitID int64, quantityInBaseUnit int32) (*dbsqlc.ProductUnitConversion, error)
 }
 
 func New(db *pgxpool.Pool, cs *CacheStore) Repository {
 	q := dbsqlc.New(db)
 
 	return Repository{
-		Owners:           &ownersRepo{db: db, queries: q},
-		Users:            &usersRepo{queries: q},
+		Owners:     &ownersRepo{db: db, queries: q},
+		Pharmacies: &pharmaciesRepo{db: db, queries: q},
+		Users:      &usersRepo{queries: q},
+
 		OwnerSessions:    &ownerSessionsRepo{queries: q},
-		UserSessions:     &userSessionsRepo{queries: q},
 		PharmacySessions: &pharmacySessionsRepo{queries: q},
-		Pharmacies:       &pharmaciesRepo{db: db, queries: q},
-		Products:         &productsRepo{queries: q},
-		ProductUnits:     &productUnitsRepo{queries: q},
-		CacheStore:       cs,
+		UserSessions:     &userSessionsRepo{queries: q},
+
+		Products:               &productsRepo{queries: q},
+		ProductUnits:           &productUnitsRepo{queries: q},
+		ProductUnitConversions: &productUnitConversionsRepo{queries: q},
+
+		CacheStore: cs,
 	}
 }

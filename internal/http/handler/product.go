@@ -41,7 +41,7 @@ func (h *productHandler) ProductCtx(next http.Handler) http.Handler {
 		}
 
 		// 2. Get product details
-		product, err := h.productService.GetDetailByID(ctx, productID)
+		product, err := h.productService.GetByID(ctx, productID)
 		if err != nil {
 			if errors.Is(err, repository.ErrNotFound) {
 				json.ResponseNotFound(w, r, err)
@@ -207,7 +207,7 @@ func (h *productHandler) CreateUnit(w http.ResponseWriter, r *http.Request) {
 	if ok := parseAndValidateJSONPayload(w, r, &payload); !ok {
 		return
 	}
-	newUnit, err := h.productService.CreateUnitByPharmacyID(ctx, authPharmacy.PharmacyID, payload.Name, payload.Label)
+	newUnit, err := h.productService.CreateUnitForPharmacyID(ctx, authPharmacy.PharmacyID, payload.Name, payload.Label)
 	if err != nil {
 		if errors.Is(err, service.ErrCreateItem) {
 			json.ResponseBadRequest(w, r, err)
@@ -220,6 +220,36 @@ func (h *productHandler) CreateUnit(w http.ResponseWriter, r *http.Request) {
 	if err := json.ResponseCreated(w, newUnit); err != nil {
 		json.ResponseInternalServerError(w, r, err)
 		return
+	}
+}
+
+func (h *productHandler) DeleteUnit(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	authPharmacy, err := middleware.AuthPharmacyFromCtx(ctx)
+	if err != nil {
+		json.ResponseUnauthorized(w, r, err)
+		return
+	}
+
+	unitID, err := strconv.ParseInt(chi.URLParam(r, "unitID"), 10, 64)
+	if err != nil {
+		json.ResponseBadRequest(w, r, err)
+		return
+	}
+
+	err = h.productService.DeleteUnitByUnitIDAndPharmacyID(ctx, unitID, authPharmacy.PharmacyID)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			json.ResponseBadRequest(w, r, err)
+		default:
+			json.ResponseInternalServerError(w, r, err)
+		}
+		return
+	}
+
+	if err := json.ResponseNoContent(w); err != nil {
+		json.ResponseInternalServerError(w, r, err)
 	}
 }
 
@@ -240,7 +270,7 @@ func (h *productHandler) CreateUnitConversion(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	productUnitConversion, err := h.productService.CreateConversionForProduct(ctx, service.CreateConversionForProductInput{
+	productUnitConversion, err := h.productService.CreateUnitConversionForProductID(ctx, service.CreateUnitConversionInput{
 		ProductID:          productDetail.ID,
 		UnitID:             payload.UnitID,
 		QuantityInBaseUnit: payload.QuantityInBaseUnit,

@@ -34,6 +34,21 @@ func (q *Queries) ProductUnitsCreate(ctx context.Context, arg ProductUnitsCreate
 	return i, err
 }
 
+const productUnitsDelete = `-- name: ProductUnitsDelete :exec
+DELETE FROM product_units
+WHERE id = $1 AND pharmacy_id = $2
+`
+
+type ProductUnitsDeleteParams struct {
+	UnitID     int64 `json:"unit_id"`
+	PharmacyID int64 `json:"pharmacy_id"`
+}
+
+func (q *Queries) ProductUnitsDelete(ctx context.Context, arg ProductUnitsDeleteParams) error {
+	_, err := q.db.Exec(ctx, productUnitsDelete, arg.UnitID, arg.PharmacyID)
+	return err
+}
+
 const productUnitsGetByPharmacyID = `-- name: ProductUnitsGetByPharmacyID :many
 SELECT id, pharmacy_id, label, name, created_at, updated_at FROM product_units
 WHERE pharmacy_id = $1

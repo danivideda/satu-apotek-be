@@ -23,7 +23,7 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 	r := chi.NewRouter()
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   corsConfig.Origins,
-		AllowedMethods:   []string{"GET", "POST"},
+		AllowedMethods:   []string{"GET", "POST", "DELETE", "PATCH"},
 		AllowedHeaders:   []string{"X-CSRF-Token", "Content-Type"},
 		AllowCredentials: true,
 	}))
@@ -143,10 +143,9 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 				r.Route("/units", func(r chi.Router) {
 					r.Get("/", app.handler.Product.GetAllUnitByPharmacyID)
 					r.Post("/create", app.handler.Product.CreateUnit)
-					// r.Route("/{unitID}", func(r chi.Router) {
-					// 	// ...
-					// 	r.Post("/edit", nil)
-					// })
+					r.Route("/{unitID}", func(r chi.Router) {
+						r.Delete("/", app.handler.Product.DeleteUnit)
+					})
 
 					r.Route("/conversions", func(r chi.Router) {
 						r.Post("/create", app.handler.Product.CreateUnitConversion)
