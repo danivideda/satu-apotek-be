@@ -1,6 +1,7 @@
 # Comments are provided throughout this file to help you get started.
 # If you need more help, visit the Docker Compose reference guide at
 # https://docs.docker.com/go/compose-spec-reference/
+
 services:
   db:
     image: postgres:17.6-alpine
@@ -13,5 +14,52 @@ services:
       - db-data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d satuapotek"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  # TODO:
+  # -- Still needs to fix the Dockerfile for building Go backcend image container
+  # 
+  # api:
+  #   build: .
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   environment:
+  #     # Database
+  #     DATABASE_URL: postgres://admin:adminpassword@db:5432/satuapotek?sslmode=disable
+  #     MIGRATE_URL: pgx5://admin:adminpassword@db:5432/satuapotek?sslmode=disable
+
+  #     # Server
+  #     ADDR: ":8080"
+  #     CORS_ALLOW_ADDR: "*"
+
+  #     # Auth / Secrets (change these for real use)
+  #     JWT_ACCESS_SECRET: local-dev-access-secret-change-me
+  #     JWT_REFRESH_SECRET: local-dev-refresh-secret-change-me
+  #     CSRF_SECRET: local-dev-csrf-secret-change-me
+
+  #     # TTLs
+  #     REFRESH_TTL: 168h
+  #     ACCESS_TTL: 15m
+  #     CODE_TTL: 5m
+  #     CACHE_SESSION_TTL: 10m
+  #     OWNER_SESSION_TTL: 168h
+  #     USER_SESSION_TTL: 168h
+  #     PHARMACY_SESSION_TTL: 168h
+
+  #     # Jobs
+  #     RUN_JOB: "true"
+  #     CRON_DURATION_DEL_EXP_SESSION: 1h
+  #     CRON_DURATION_CLEAR_APTK_CODE: 1h
+
+  #     # Other
+  #     SQIDS: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789
+  #   ports:
+  #     - "8080:8080"
+
 volumes:
   db-data:

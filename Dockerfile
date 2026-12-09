@@ -1,5 +1,5 @@
 # ===== Builder =====
-FROM golang:1.25.3-alpine AS builder
+FROM golang:1.25-alpine AS builder
 
 RUN apk add --no-cache git curl ca-certificates bash
 
@@ -7,7 +7,7 @@ RUN apk add --no-cache git curl ca-certificates bash
 RUN curl -fsSL https://just.systems/install.sh | bash -s -- --to /usr/local/bin
 
 # Install migrate CLI
-RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+RUN go install -tags 'pgx5' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 
 WORKDIR /app
 
@@ -43,10 +43,12 @@ COPY <<'EOF' /entrypoint.sh
 set -e
 
 echo "==> waiting for database..."
-until just migrate-up 2>/dev/null; do
-  echo "database not ready yet, retrying in 2s..."
+until output=$(just migrate-up 2>&1); do
+  echo "Migration failed: $output"
+  echo "Retrying in 2s..."
   sleep 2
 done
+
 
 echo "==> database is ready, running migrations"
 just migrate-up
