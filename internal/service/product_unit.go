@@ -18,11 +18,12 @@ func NewProductUnit(productUnitRepo repository.ProductUnitsRepository) *ProductU
 }
 
 type ProductUnitOutput struct {
-	ID        int64     `json:"id"`
-	Label     string    `json:"label"`
-	Name      string    `json:"name"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         int64     `json:"id"`
+	PharmacyID int64     `json:"pharmacy_id,omitempty"`
+	Label      string    `json:"label"`
+	Name       string    `json:"name"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 func (pu *ProductUnit) GetByID(ctx context.Context, unitID int64) (*ProductUnitOutput, error) {
@@ -35,10 +36,11 @@ func (pu *ProductUnit) GetByID(ctx context.Context, unitID int64) (*ProductUnitO
 	}
 
 	return &ProductUnitOutput{
-		ID:        productUnit.ID,
-		Label:     productUnit.Label,
-		Name:      productUnit.Name,
-		CreatedAt: productUnit.CreatedAt.Time,
-		UpdatedAt: productUnit.UpdatedAt.Time,
+		ID:         productUnit.ID,
+		PharmacyID: productUnit.PharmacyID,
+		Label:      productUnit.Label,
+		Name:       productUnit.Name,
+		CreatedAt:  productUnit.CreatedAt.Time,
+		UpdatedAt:  productUnit.UpdatedAt.Time,
 	}, nil
 }

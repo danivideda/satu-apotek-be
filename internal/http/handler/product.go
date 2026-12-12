@@ -1,9 +1,7 @@
 package handler
 
 import (
-	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
 
@@ -19,53 +17,12 @@ type productHandler struct {
 	productService *service.Product
 }
 
-const productCtx = "ProductCtx"
-
 func newProductHandler(productService *service.Product) *productHandler {
 	return &productHandler{productService}
 }
-
-func (h *productHandler) ProductCtx(next http.Handler) http.Handler {
-	fn := func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		// 1. Get productID
-		productID, err := strconv.ParseInt(chi.URLParam(r, "productID"), 10, 64)
-		if err != nil {
-			json.ResponseBadRequest(w, r, fmt.Errorf("%w: need number", ErrInvalidURLParams))
-			return
-		}
-
-		// 2. Get product details
-		product, err := h.productService.GetByID(ctx, productID)
-		if err != nil {
-			if errors.Is(err, repository.ErrNotFound) {
-				json.ResponseNotFound(w, r, err)
-				return
-			}
-			json.ResponseInternalServerError(w, r, err)
-			return
-		}
-
-		// 3. Set the context
-		ctx = context.WithValue(ctx, productCtx, product)
-
-		next.ServeHTTP(w, r.WithContext(ctx))
-	}
-
-	return http.HandlerFunc(fn)
-}
-
-func (h *productHandler) ProductFromCtx(ctx context.Context) (*service.ProductDetail, error) {
-	product, ok := ctx.Value(productCtx).(*service.ProductDetail)
-	if !ok {
-		return nil, errors.New("ProductCtx type assertion missmatch")
-	}
-	return product, nil
-}
-
 func (h *productHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	productDetail, err := h.ProductFromCtx(ctx)
+	productDetail, err := middleware.ProductFromCtx(ctx)
 	if err != nil {
 		json.ResponseInternalServerError(w, r, err)
 		return
@@ -251,7 +208,7 @@ func (h *productHandler) DeleteUnit(w http.ResponseWriter, r *http.Request) {
 func (h *productHandler) CreateUnitConversion(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	productDetail, err := h.ProductFromCtx(ctx)
+	productDetail, err := middleware.ProductFromCtx(ctx)
 	if err != nil {
 		json.ResponseInternalServerError(w, r, err)
 		return

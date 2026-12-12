@@ -1,25 +1,25 @@
 package middleware
 
 import (
-	"github.com/danivideda/satu-apotek-be/internal/config"
 	c "github.com/danivideda/satu-apotek-be/internal/http/cookie"
-	"github.com/danivideda/satu-apotek-be/internal/repository"
 	"github.com/danivideda/satu-apotek-be/internal/service"
 )
 
 type AppMiddleware struct {
-	repo       repository.Repository
-	config     config.Config
-	sessionSvc *service.Session
+	sessionSvc  *service.Session
+	pharmacySvc *service.Pharmacy
+
+	productSvc     *service.Product
+	productUnitSvc *service.ProductUnit
 }
 
 var cookie = c.New()
 
-func New(r repository.Repository, cfg config.Config) AppMiddleware {
-	sessionSvc := service.NewSession(cfg.Auth, r.CacheStore, r.OwnerSessions, r.UserSessions, r.PharmacySessions, r.Users, r.Pharmacies)
+func New(sessionSvc *service.Session, pharmacySvc *service.Pharmacy, productSvc *service.Product, puSvc *service.ProductUnit) AppMiddleware {
 	return AppMiddleware{
-		repo:       r,
-		config:     cfg,
-		sessionSvc: sessionSvc,
+		sessionSvc:     sessionSvc,
+		pharmacySvc:    pharmacySvc,
+		productSvc:     productSvc,
+		productUnitSvc: puSvc,
 	}
 }

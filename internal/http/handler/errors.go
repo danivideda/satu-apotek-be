@@ -12,6 +12,4 @@ var (
 
 	ErrAppIDNotAllowed = errors.New("appID not allowed for current auth'd owner")
 	ErrPharmacyCodeExpired = errors.New("code is expired")
-
-	ErrInvalidURLParams = errors.New("invalid URL params")
 )

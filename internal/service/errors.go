@@ -17,5 +17,6 @@ var (
 
 	ErrAppIDNotFound = errors.New("appID not found")
 
+	ErrProductNotFound = errors.New("Product not found")
 	ErrProductUnitNotFound = errors.New("ProductUnit not found")
 )

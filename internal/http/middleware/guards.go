@@ -3,18 +3,19 @@ package middleware
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 
-	"github.com/danivideda/satu-apotek-be/internal/dbsqlc"
 	"github.com/danivideda/satu-apotek-be/internal/http/json"
 	"github.com/danivideda/satu-apotek-be/internal/repository"
+	"github.com/danivideda/satu-apotek-be/internal/service"
 	"github.com/go-chi/chi/v5"
 )
 
 const pharmacyDetailCtx = "PharmacyDetailCtx"
 
 type pharmacyDetail struct {
-	dbsqlc.Pharmacy
+	service.PharmacyOutput
 }
 // This is to guard resources from getting accessed from unauthorized entity
 // e.g owner getting details from other Pharmacies that's not owned is not allowed
@@ -29,7 +30,7 @@ func (m *AppMiddleware) GuardPharmacyDetailByOwner(next http.Handler) http.Handl
 		}
 		
 		appID := chi.URLParam(r, "appID")
-		pharmacy, err := m.repo.Pharmacies.GetByAppIDForOwner(ctx, appID, authOwner.ID)
+		pharmacy, err := m.pharmacySvc.GetByAppIDForOwner(ctx, appID, authOwner.ID)
 		if err != nil {
 			if errors.Is(err, repository.ErrNotFound) {
 				json.ResponseNotFound(w, r, err)
@@ -40,7 +41,7 @@ func (m *AppMiddleware) GuardPharmacyDetailByOwner(next http.Handler) http.Handl
 		}
 
 		pharmacyDetail := pharmacyDetail{
-			Pharmacy: *pharmacy,
+			PharmacyOutput: *pharmacy,
 		}
 
 		ctx = context.WithValue(ctx, pharmacyDetailCtx, pharmacyDetail)
@@ -58,4 +59,15 @@ func PharmacyDetailFromCtx(ctx context.Context) (*pharmacyDetail, error) {
 	}
 
 	return &pharmacyDetail, nil
+}
+
+func ensureResourceBelongsToAuthPharmacy(ctx context.Context, resourcePharmacyID int64, resourceName string) error {
+	authPharmacy, err := AuthPharmacyFromCtx(ctx)
+	if err != nil {
+		return err
+	}
+	if resourcePharmacyID != authPharmacy.PharmacyID {
+		return fmt.Errorf("%w: %s", ErrResourceForbidden, resourceName)
+	}
+	return nil
 }

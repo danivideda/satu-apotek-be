@@ -27,6 +27,10 @@ type ProductDetail struct {
 func (p *Product) GetByID(ctx context.Context, productID int64) (*ProductDetail, error) {
 	product, err := p.productsRepo.GetByID(ctx, productID)
 	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			return nil, fmt.Errorf("%w: %w", err, ErrProductNotFound)
+		}
 		return nil, err
 	}
 

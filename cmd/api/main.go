@@ -36,7 +36,7 @@ func main() {
 	productUnitSvc := service.NewProductUnit(r.ProductUnits)
 
 	h := handler.New(r, cfg, authSvc, productSvc, productUnitSvc, userSvc)
-	md := middleware.New(r, cfg)
+	md := middleware.New(sessionSvc, pharmacySvc, productSvc, productUnitSvc)
 
 	app := &application{
 		config:     cfg,

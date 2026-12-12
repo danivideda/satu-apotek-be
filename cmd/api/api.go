@@ -130,7 +130,7 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 				r.Post("/create", app.handler.Product.Create)
 
 				r.Route("/{productID}", func(r chi.Router) {
-					r.Use(app.handler.Product.ProductCtx)
+					r.Use(app.middleware.ProductCtx)
 					// TODO: Add guard to check the product belongs to current authd pharmacyID
 					r.Get("/", app.handler.Product.GetByID)
 				})
@@ -140,6 +140,7 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 				r.Get("/", app.handler.Product.GetAllUnitByPharmacyID)
 				r.Post("/", app.handler.Product.CreateUnit)
 				r.Route("/{unitID}", func(r chi.Router) {
+					r.Use(app.middleware.ProductUnitCtx)
 					r.Get("/", app.handler.ProductUnit.Get)
 					// r.Patch("/", app.handler.Product.CreateUnit)
 					r.Delete("/", app.handler.Product.DeleteUnit)
