@@ -131,26 +131,29 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 
 				r.Route("/{productID}", func(r chi.Router) {
 					r.Use(app.handler.Product.ProductCtx)
-					// TODO:
-					// Add guard to check the product belongs to current authd pharmacyID
+					// TODO: Add guard to check the product belongs to current authd pharmacyID
 					r.Get("/", app.handler.Product.GetByID)
+				})
+			})
 
-					r.Route("/conversions", func(r chi.Router) {
-						r.Post("/create", app.handler.Product.CreateUnitConversion)
-					})
+			r.Route("/product-units", func(r chi.Router) {
+				r.Get("/", app.handler.Product.GetAllUnitByPharmacyID)
+				r.Post("/", app.handler.Product.CreateUnit)
+				r.Route("/{unitID}", func(r chi.Router) {
+					r.Get("/", app.handler.ProductUnit.Get)
+					// r.Patch("/", app.handler.Product.CreateUnit)
+					r.Delete("/", app.handler.Product.DeleteUnit)
+				})
+			})
+
+			r.Route("/product-unit-conversions", func(r chi.Router) {
+				r.Post("/", app.handler.Product.CreateUnitConversion)
+				r.Route("/{unitConversionID}", func(r chi.Router) {
+					r.Get("/", nil) // Get unit conversion
+					r.Patch("/", nil) // Update unit conversion
+					r.Delete("/", nil) // Delete unit conversion
 				})
 
-				r.Route("/units", func(r chi.Router) {
-					r.Get("/", app.handler.Product.GetAllUnitByPharmacyID)
-					r.Post("/create", app.handler.Product.CreateUnit)
-					r.Route("/{unitID}", func(r chi.Router) {
-						r.Delete("/", app.handler.Product.DeleteUnit)
-					})
-
-					r.Route("/conversions", func(r chi.Router) {
-						r.Post("/create", app.handler.Product.CreateUnitConversion)
-					})
-				})
 			})
 
 			r.Route("/users", func(r chi.Router) {

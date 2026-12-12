@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -28,15 +29,9 @@ func (h *productHandler) ProductCtx(next http.Handler) http.Handler {
 	fn := func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		// 1. Get productID
-		productIDString := chi.URLParam(r, "productID")
-		if productIDString == "" {
-			json.ResponseBadRequest(w, r, ErrProductWrongFormat)
-			return
-		}
-
-		productID, err := strconv.ParseInt(productIDString, 10, 64)
+		productID, err := strconv.ParseInt(chi.URLParam(r, "productID"), 10, 64)
 		if err != nil {
-			json.ResponseBadRequest(w, r, ErrProductWrongFormat)
+			json.ResponseBadRequest(w, r, fmt.Errorf("%w: need number", ErrInvalidURLParams))
 			return
 		}
 

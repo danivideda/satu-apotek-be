@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 
-	"github.com/danivideda/satu-apotek-be/internal/config"
 	"github.com/danivideda/satu-apotek-be/internal/dbsqlc"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -11,7 +10,6 @@ import (
 type ownersRepo struct {
 	db         *pgxpool.Pool
 	queries    *dbsqlc.Queries
-	authConfig config.AuthConfig
 }
 
 func (r *ownersRepo) Create(ctx context.Context, username, email, passwordHash string) (ownerID int64, err error) {

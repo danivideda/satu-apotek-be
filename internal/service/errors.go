@@ -16,4 +16,6 @@ var (
 	ErrUserAlreadyExists = errors.New("user already exists")
 
 	ErrAppIDNotFound = errors.New("appID not found")
+
+	ErrProductUnitNotFound = errors.New("ProductUnit not found")
 )

@@ -23,6 +23,17 @@ func (r *productUnitsRepo) GetByPharmacyID(ctx context.Context, pharmacyID int64
 	return &productUnits, nil
 }
 
+func (r *productUnitsRepo) GetByID(ctx context.Context, unitID int64) (*dbsqlc.ProductUnit, error) {
+	productUnit, err := r.queries.ProductUnitsGetByID(ctx, unitID)
+	if err != nil {
+		if isNotFoundError(err) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return &productUnit, err
+}
+
 func (r *productUnitsRepo) Create(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error) {
 	productUnit, err := r.queries.ProductUnitsCreate(ctx, dbsqlc.ProductUnitsCreateParams{
 		PharmacyID: pharmacyID,

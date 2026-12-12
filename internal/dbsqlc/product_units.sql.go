@@ -49,6 +49,25 @@ func (q *Queries) ProductUnitsDelete(ctx context.Context, arg ProductUnitsDelete
 	return err
 }
 
+const productUnitsGetByID = `-- name: ProductUnitsGetByID :one
+SELECT id, pharmacy_id, label, name, created_at, updated_at FROM product_units
+WHERE id = $1
+`
+
+func (q *Queries) ProductUnitsGetByID(ctx context.Context, id int64) (ProductUnit, error) {
+	row := q.db.QueryRow(ctx, productUnitsGetByID, id)
+	var i ProductUnit
+	err := row.Scan(
+		&i.ID,
+		&i.PharmacyID,
+		&i.Label,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const productUnitsGetByPharmacyID = `-- name: ProductUnitsGetByPharmacyID :many
 SELECT id, pharmacy_id, label, name, created_at, updated_at FROM product_units
 WHERE pharmacy_id = $1

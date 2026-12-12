@@ -85,6 +85,7 @@ type ProductsRepository interface {
 
 type ProductUnitsRepository interface {
 	GetByPharmacyID(ctx context.Context, pharmacyID int64) (*[]dbsqlc.ProductUnit, error)
+	GetByID(ctx context.Context, unitID int64) (*dbsqlc.ProductUnit, error)
 	Create(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error)
 	Delete(ctx context.Context, unitID, pharmacyID int64) error
 }

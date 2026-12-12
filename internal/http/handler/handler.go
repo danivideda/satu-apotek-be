@@ -13,22 +13,31 @@ import (
 )
 
 type Handler struct {
-	Owner    *ownerHandler
-	Auth     *authHandler
-	User     *userHandler
-	Pharmacy *pharmacyHandler
-	Product  *productHandler
+	Owner       *ownerHandler
+	Auth        *authHandler
+	User        *userHandler
+	Pharmacy    *pharmacyHandler
+	Product     *productHandler
+	ProductUnit *productUnitHandler
 }
 
 var cookie = c.New()
 
-func New(repo repository.Repository, cfg config.Config, authSvc *service.Auth, productSvc *service.Product, userSvc *service.User) Handler {
+func New(
+	repo repository.Repository,
+	cfg config.Config,
+	authSvc *service.Auth,
+	productSvc *service.Product,
+	productUnitSvc *service.ProductUnit,
+	userSvc *service.User,
+) Handler {
 	return Handler{
-		Auth:     newAuthHandler(authSvc),
-		Owner:    newOwnerHandler(repo),
-		User:     newUserHandler(repo, userSvc),
-		Pharmacy: newPharmacyHandler(repo, cfg.Auth.PharmacySessionTTL),
-		Product:  newProductHandler(productSvc),
+		Auth:        newAuthHandler(authSvc),
+		Owner:       newOwnerHandler(repo),
+		User:        newUserHandler(repo, userSvc),
+		Pharmacy:    newPharmacyHandler(repo, cfg.Auth.PharmacySessionTTL),
+		Product:     newProductHandler(productSvc),
+		ProductUnit: newProductUnitHandler(productUnitSvc),
 	}
 }
 
