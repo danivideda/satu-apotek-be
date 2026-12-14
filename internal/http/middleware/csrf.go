@@ -51,7 +51,7 @@ func (m *AppMiddleware) CSRFProtectionUser(next http.Handler) http.Handler {
 		err := csrf.VerifyCSRFToken(userSessionCookie.Value, csrfToken)
 		if err != nil {
 			// If any error happen, immediately delete CSRF cookie so it can be refreshed in /check endpoint later
-			cookie.Owner.DeleteCSRF(w)
+			cookie.User.DeleteCSRF(w)
 			switch {
 			case errors.Is(err, csrf.ErrMalformedCSRFToken):
 				json.ResponseInvalidCSRFToken(w, r, err)
