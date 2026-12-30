@@ -143,7 +143,7 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 					r.Use(app.middleware.ProductUnitCtx)
 					r.Get("/", app.handler.ProductUnit.Get)
 					// r.Patch("/", app.handler.Product.CreateUnit)
-					r.Delete("/", app.handler.Product.DeleteUnit)
+					r.Delete("/", app.handler.ProductUnit.Delete)
 				})
 			})
 

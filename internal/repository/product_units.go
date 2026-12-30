@@ -23,8 +23,8 @@ func (r *productUnitsRepo) GetByPharmacyID(ctx context.Context, pharmacyID int64
 	return &productUnits, nil
 }
 
-func (r *productUnitsRepo) GetByID(ctx context.Context, unitID int64) (*dbsqlc.ProductUnit, error) {
-	productUnit, err := r.queries.ProductUnitsGetByID(ctx, unitID)
+func (r *productUnitsRepo) GetByID(ctx context.Context, id int64) (*dbsqlc.ProductUnit, error) {
+	productUnit, err := r.queries.ProductUnitsGetByID(ctx, id)
 	if err != nil {
 		if isNotFoundError(err) {
 			return nil, ErrNotFound
@@ -51,9 +51,38 @@ func (r *productUnitsRepo) Create(ctx context.Context, pharmacyID int64, name, l
 }
 
 func (r *productUnitsRepo) Delete(ctx context.Context, unitID, pharmacyID int64) error {
-	err := r.queries.ProductUnitsDelete(ctx, dbsqlc.ProductUnitsDeleteParams{
+	n, err := r.queries.ProductUnitsDelete(ctx, dbsqlc.ProductUnitsDeleteParams{
 		UnitID:     unitID,
 		PharmacyID: pharmacyID,
 	})
-	return err
+	switch {
+	case isForeignKeyError(err):
+		return WriteError("product_units", ErrForeignKeyViolation)
+	case n == 0:
+		return WriteError("product_units", ErrNotFound)
+	default:
+		return nil
+	}
+}
+
+func (r *productUnitsRepo) Update(ctx context.Context, ID, pharmacyID int64, name, label string, nameDoUpdate, labelDoUpdate bool) (*dbsqlc.ProductUnit, error) {
+	updated, err := r.queries.ProductUnitsUpdate(ctx, dbsqlc.ProductUnitsUpdateParams{
+		PharmacyID:    pharmacyID,
+		LabelDoUpdate: labelDoUpdate,
+		Label:         label,
+		NameDoUpdate:  nameDoUpdate,
+		Name:          name,
+	})
+	if err != nil {
+		switch {
+		case isNotFoundError(err):
+			return nil, ErrNotFound
+		case isDuplicateError(err):
+			return nil, ErrDuplicateValue
+		default:
+			return nil, err
+		}
+	}
+
+	return &updated, nil
 }

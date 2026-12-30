@@ -25,3 +25,11 @@ func (r *productUnitConversionsRepo) CreateForProductID(ctx context.Context, pro
 
 	return &productUnitConversions, nil
 }
+
+func (r *productUnitConversionsRepo) GetTotalByUnitID(ctx context.Context, unitID int64) (*int64, error) {
+	total, err := r.queries.ProductUnitConversionsGetTotalByUnitID(ctx, unitID)
+	if err != nil {
+		return nil, err
+	}
+	return &total, nil
+}

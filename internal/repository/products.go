@@ -108,3 +108,14 @@ func (r *productsRepo) CreateCategory(ctx context.Context, pharmacyID int64, cod
 
 	return &cateogry, nil
 }
+
+func (r *productsRepo) GetTotalByUnitID(ctx context.Context, unitID int64) (*int64, error) {
+	total, err := r.queries.ProductsGetTotalByUnitID(ctx, pgtype.Int8{
+		Int64: unitID,
+		Valid: true,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &total, nil
+}

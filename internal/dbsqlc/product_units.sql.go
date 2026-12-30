@@ -34,7 +34,7 @@ func (q *Queries) ProductUnitsCreate(ctx context.Context, arg ProductUnitsCreate
 	return i, err
 }
 
-const productUnitsDelete = `-- name: ProductUnitsDelete :exec
+const productUnitsDelete = `-- name: ProductUnitsDelete :execrows
 DELETE FROM product_units
 WHERE id = $1 AND pharmacy_id = $2
 `
@@ -44,9 +44,12 @@ type ProductUnitsDeleteParams struct {
 	PharmacyID int64 `json:"pharmacy_id"`
 }
 
-func (q *Queries) ProductUnitsDelete(ctx context.Context, arg ProductUnitsDeleteParams) error {
-	_, err := q.db.Exec(ctx, productUnitsDelete, arg.UnitID, arg.PharmacyID)
-	return err
+func (q *Queries) ProductUnitsDelete(ctx context.Context, arg ProductUnitsDeleteParams) (int64, error) {
+	result, err := q.db.Exec(ctx, productUnitsDelete, arg.UnitID, arg.PharmacyID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const productUnitsGetByID = `-- name: ProductUnitsGetByID :one
@@ -99,4 +102,41 @@ func (q *Queries) ProductUnitsGetByPharmacyID(ctx context.Context, pharmacyID in
 		return nil, err
 	}
 	return items, nil
+}
+
+const productUnitsUpdate = `-- name: ProductUnitsUpdate :one
+UPDATE product_units
+SET
+  label = CASE WHEN $1::boolean THEN $2 ELSE label END,
+  "name" = CASE WHEN $3::boolean THEN $4 ELSE "name" END,
+  updated_at = CASE WHEN ($1 OR $3) THEN NOW() else updated_at END
+WHERE pharmacy_id = $5 RETURNING id, pharmacy_id, label, name, created_at, updated_at
+`
+
+type ProductUnitsUpdateParams struct {
+	LabelDoUpdate bool   `json:"label_do_update"`
+	Label         string `json:"label"`
+	NameDoUpdate  bool   `json:"name_do_update"`
+	Name          string `json:"name"`
+	PharmacyID    int64  `json:"pharmacy_id"`
+}
+
+func (q *Queries) ProductUnitsUpdate(ctx context.Context, arg ProductUnitsUpdateParams) (ProductUnit, error) {
+	row := q.db.QueryRow(ctx, productUnitsUpdate,
+		arg.LabelDoUpdate,
+		arg.Label,
+		arg.NameDoUpdate,
+		arg.Name,
+		arg.PharmacyID,
+	)
+	var i ProductUnit
+	err := row.Scan(
+		&i.ID,
+		&i.PharmacyID,
+		&i.Label,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

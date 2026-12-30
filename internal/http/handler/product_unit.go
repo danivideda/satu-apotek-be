@@ -1,11 +1,15 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/danivideda/satu-apotek-be/internal/http/json"
 	"github.com/danivideda/satu-apotek-be/internal/http/middleware"
+	"github.com/danivideda/satu-apotek-be/internal/repository"
 	"github.com/danivideda/satu-apotek-be/internal/service"
+	"github.com/go-chi/chi/v5"
 )
 
 type productUnitHandler struct {
@@ -32,5 +36,64 @@ func (h *productUnitHandler) Get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *productUnitHandler) Update(w http.ResponseWriter, r *http.Request) {
-	// TODO
+	ctx := r.Context()
+	authPharmacy, err := middleware.AuthPharmacyFromCtx(ctx)
+	if err != nil {
+		json.ResponseInternalServerError(w, r, err)
+		return
+	}
+
+	var payload struct {
+		LabelDoUpdate bool   `json:"label_do_update"`
+		Label         string `json:"label"`
+		NameDoUpdate  bool   `json:"name_do_update"`
+		Name          string `json:"name"`
+		PharmacyID    int64  `json:"pharmacy_id"`
+	}
+	if ok := parseAndValidateJSONPayload(w, r, &payload); !ok {
+		return
+	}
+
+	updatedProductUnit, err := h.puSvc.Update(ctx, service.ProductUnitUpdateInput{
+		LabelDoUpdate: payload.LabelDoUpdate,
+		Label:         payload.Label,
+		NameDoUpdate:  payload.NameDoUpdate,
+		Name:          payload.Name,
+		PharmacyID:    authPharmacy.PharmacyID,
+	})
+
+	updatedProductUnit.PharmacyID = 0
+	if err := json.ResponseOK(w, updatedProductUnit); err != nil {
+		json.ResponseInternalServerError(w, r, err)
+		return
+	}
+}
+
+func (h *productUnitHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	authPharmacy, err := middleware.AuthPharmacyFromCtx(ctx)
+	if err != nil {
+		json.ResponseInternalServerError(w, r, err)
+		return
+	}
+
+	unitID, err := strconv.ParseInt(chi.URLParam(r, "unitID"), 10, 64)
+	if err != nil {
+		json.ResponseBadRequest(w, r, err)
+		return
+	}
+
+	meta, err := h.puSvc.Delete(ctx, authPharmacy.PharmacyID, unitID)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			json.ResponseNotFound(w, r, err)
+		case errors.Is(err, repository.ErrForeignKeyViolation):
+			json.ResponseConflictWithMeta(w, r, err, *meta)
+		default:
+			json.ResponseInternalServerError(w, r, err)
+		}
+		return
+	}
+
 }

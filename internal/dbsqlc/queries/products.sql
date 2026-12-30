@@ -27,6 +27,10 @@ WHERE p.pharmacy_id = @pharmacy_id
 ORDER BY p.id ASC
 LIMIT sqlc.arg('limit') OFFSET sqlc.arg('offset');
 
+-- name: ProductsGetTotalByUnitID :one
+SELECT COUNT(*) FROM products
+WHERE base_unit_id = @unit_id;
+
 -- name: ProductsGetTotalByPharmacyID :one
 SELECT COUNT(*) FROM products WHERE pharmacy_id = @pharmacy_id;
 

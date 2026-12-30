@@ -178,3 +178,15 @@ func (q *Queries) ProductsGetTotalByPharmacyID(ctx context.Context, pharmacyID i
 	err := row.Scan(&count)
 	return count, err
 }
+
+const productsGetTotalByUnitID = `-- name: ProductsGetTotalByUnitID :one
+SELECT COUNT(*) FROM products
+WHERE base_unit_id = $1
+`
+
+func (q *Queries) ProductsGetTotalByUnitID(ctx context.Context, unitID pgtype.Int8) (int64, error) {
+	row := q.db.QueryRow(ctx, productsGetTotalByUnitID, unitID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}

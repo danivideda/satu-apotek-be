@@ -33,7 +33,7 @@ func main() {
 	pharmacySvc := service.NewPharmacy(r.Pharmacies)
 	userSvc := service.NewUser(r.Users, pharmacySvc)
 	productSvc := service.NewProduct(r.Products, r.ProductUnits, r.ProductUnitConversions)
-	productUnitSvc := service.NewProductUnit(r.ProductUnits)
+	productUnitSvc := service.NewProductUnit(r.ProductUnits, r.Products, r.ProductUnitConversions)
 
 	h := handler.New(r, cfg, authSvc, productSvc, productUnitSvc, userSvc)
 	md := middleware.New(sessionSvc, pharmacySvc, productSvc, productUnitSvc)

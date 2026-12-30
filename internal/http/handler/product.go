@@ -162,7 +162,7 @@ func (h *productHandler) CreateUnit(w http.ResponseWriter, r *http.Request) {
 	newUnit, err := h.productService.CreateUnitForPharmacyID(ctx, authPharmacy.PharmacyID, payload.Name, payload.Label)
 	if err != nil {
 		if errors.Is(err, service.ErrCreateItem) {
-			json.ResponseBadRequest(w, r, err)
+			json.ResponseConflict(w, r, err)
 			return
 		}
 		json.ResponseInternalServerError(w, r, err)
@@ -194,6 +194,8 @@ func (h *productHandler) DeleteUnit(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, repository.ErrNotFound):
 			json.ResponseBadRequest(w, r, err)
+		case errors.Is(err, repository.ErrForeignKeyViolation):
+			json.ResponseConflict(w, r, err)
 		default:
 			json.ResponseInternalServerError(w, r, err)
 		}

@@ -53,6 +53,16 @@ func WriteResponseErr(w http.ResponseWriter, status int, message string) {
 	_ = Write(w, status, &envelope{Error: message})
 }
 
+func WriteResponseErrWithMeta(w http.ResponseWriter, status int, message string, meta any) {
+	type envelope struct {
+		Error string `json:"error"`
+		Meta  any    `json:"meta"`
+	}
+
+	//error already catched, no need to return another error loop
+	_ = Write(w, status, &envelope{Error: message, Meta: meta})
+}
+
 func WriteResponse(w http.ResponseWriter, status int, data any) error {
 	type envelope struct {
 		Data any `json:"data"`
@@ -61,7 +71,7 @@ func WriteResponse(w http.ResponseWriter, status int, data any) error {
 	return Write(w, status, &envelope{Data: data})
 }
 
-func WriteResponseWithMeta( w http.ResponseWriter, status int, data, meta any) error {
+func WriteResponseWithMeta(w http.ResponseWriter, status int, data, meta any) error {
 	type envelope struct {
 		Data any `json:"data"`
 		Meta any `json:"meta"`

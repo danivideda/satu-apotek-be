@@ -36,6 +36,16 @@ func ResponseBadRequest(w http.ResponseWriter, r *http.Request, err error) {
 	WriteResponseErr(w, http.StatusBadRequest, "bad request")
 }
 
+func ResponseConflict(w http.ResponseWriter, r *http.Request, err error) {
+	log.Printf("conflict, %s path: %s error: %s", r.Method, r.URL.Path, err)
+	WriteResponseErr(w, http.StatusConflict, "conflict")
+}
+
+func ResponseConflictWithMeta(w http.ResponseWriter, r *http.Request, err error, meta any) {
+	log.Printf("conflict, %s path: %s error: %s", r.Method, r.URL.Path, err)
+	WriteResponseErrWithMeta(w, http.StatusConflict, "conflict", meta)
+}
+
 func ResponseUnauthorized(w http.ResponseWriter, r *http.Request, err error) {
 	log.Printf("not authorized, %s path: %s error: %s", r.Method, r.URL.Path, err)
 	WriteResponseErr(w, http.StatusUnauthorized, "unauthorized")

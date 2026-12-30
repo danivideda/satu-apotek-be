@@ -10,11 +10,13 @@ import (
 )
 
 type ProductUnit struct {
-	productUnitRepo repository.ProductUnitsRepository
+	productUnitRepo           repository.ProductUnitsRepository
+	productRepo               repository.ProductsRepository
+	productUnitConversionRepo repository.ProductUnitConversionsRepository
 }
 
-func NewProductUnit(productUnitRepo repository.ProductUnitsRepository) *ProductUnit {
-	return &ProductUnit{productUnitRepo}
+func NewProductUnit(puRepo repository.ProductUnitsRepository, productRepo repository.ProductsRepository, pucRepo repository.ProductUnitConversionsRepository) *ProductUnit {
+	return &ProductUnit{puRepo, productRepo, pucRepo}
 }
 
 type ProductUnitOutput struct {
@@ -43,4 +45,76 @@ func (pu *ProductUnit) GetByID(ctx context.Context, unitID int64) (*ProductUnitO
 		CreatedAt:  productUnit.CreatedAt.Time,
 		UpdatedAt:  productUnit.UpdatedAt.Time,
 	}, nil
+}
+
+type ProductUnitUpdateInput struct {
+	LabelDoUpdate bool
+	Label         string
+	NameDoUpdate  bool
+	Name          string
+	PharmacyID    int64
+	UnitID        int64
+}
+
+func (pu *ProductUnit) Update(ctx context.Context, in ProductUnitUpdateInput) (*ProductUnitOutput, error) {
+	updated, err := pu.productUnitRepo.Update(ctx, in.PharmacyID, in.UnitID, in.Name, in.Label, in.NameDoUpdate, in.LabelDoUpdate)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) || errors.Is(err, repository.ErrDuplicateValue) {
+			return nil, err
+		}
+		return nil, err
+	}
+	return &ProductUnitOutput{
+		ID:         updated.ID,
+		PharmacyID: updated.PharmacyID,
+		Label:      updated.Label,
+		Name:       updated.Name,
+		CreatedAt:  updated.CreatedAt.Time,
+		UpdatedAt:  updated.UpdatedAt.Time,
+	}, nil
+}
+
+type ProductUnitDeleteOutput struct {
+	Name            string
+	Label           string
+	TotalProduct    int64
+	TotalConversion int64
+}
+
+func (pu *ProductUnit) Delete(ctx context.Context, pharmacyID, unitID int64) (*ProductUnitDeleteOutput, error) {
+	err := pu.productUnitRepo.Delete(ctx, unitID, pharmacyID)
+	var output ProductUnitDeleteOutput
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrForeignKeyViolation):
+			totalProduct, err2 := pu.productRepo.GetTotalByUnitID(ctx, unitID)
+			if err2 != nil {
+				return nil, fmt.Errorf("%w: %w", err2, err)
+			}
+
+			unit, err2 := pu.productUnitRepo.GetByID(ctx, unitID)
+			if err2 != nil {
+				return nil, fmt.Errorf("%w: %w", err2, err)
+			}
+
+			totalConversion, err2 := pu.productUnitConversionRepo.GetTotalByUnitID(ctx, unitID)
+			if err2 != nil {
+				return nil, fmt.Errorf("%w: %w", err2, err)
+			}
+
+			output = ProductUnitDeleteOutput{
+				Name:            unit.Name,
+				Label:           unit.Label,
+				TotalProduct:    *totalProduct,
+				TotalConversion: *totalConversion,
+			}
+			return &output, err
+		case errors.Is(err, repository.ErrNotFound):
+			return nil, err
+		default:
+			return nil, err
+		}
+	}
+
+	return nil, nil
 }

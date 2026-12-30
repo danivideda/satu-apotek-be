@@ -33,3 +33,14 @@ func (q *Queries) ProductUnitConversionsCreate(ctx context.Context, arg ProductU
 	)
 	return i, err
 }
+
+const productUnitConversionsGetTotalByUnitID = `-- name: ProductUnitConversionsGetTotalByUnitID :one
+SELECT COUNT(*) FROM product_unit_conversions WHERE unit_id = $1
+`
+
+func (q *Queries) ProductUnitConversionsGetTotalByUnitID(ctx context.Context, unitID int64) (int64, error) {
+	row := q.db.QueryRow(ctx, productUnitConversionsGetTotalByUnitID, unitID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
