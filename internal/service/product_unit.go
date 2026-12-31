@@ -28,11 +28,30 @@ type ProductUnitOutput struct {
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 
-func (pu *ProductUnit) GetByID(ctx context.Context, unitID int64) (*ProductUnitOutput, error) {
-	productUnit, err := pu.productUnitRepo.GetByID(ctx, unitID)
+func (pu *ProductUnit) GetByID(ctx context.Context, pharmacyID, unitID int64) (*ProductUnitOutput, error) {
+	productUnit, err := pu.productUnitRepo.GetByID(ctx, pharmacyID, unitID)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: %w", err, ErrProductUnitNotFound)
+			return nil, fmt.Errorf("%s: %w", "ProductUnit", err)
+		}
+		return nil, err
+	}
+
+	return &ProductUnitOutput{
+		ID:         productUnit.ID,
+		PharmacyID: productUnit.PharmacyID,
+		Label:      productUnit.Label,
+		Name:       productUnit.Name,
+		CreatedAt:  productUnit.CreatedAt.Time,
+		UpdatedAt:  productUnit.UpdatedAt.Time,
+	}, nil
+}
+
+func (pu *ProductUnit) Create(ctx context.Context, pharmacyID int64, name, label string) (*ProductUnitOutput, error) {
+	productUnit, err := pu.productUnitRepo.Create(ctx, pharmacyID, name, label)
+	if err != nil {
+		if errors.Is(err, repository.ErrDuplicateValue) {
+			return nil, fmt.Errorf("%s: %w", "ProductUnit", err)
 		}
 		return nil, err
 	}
@@ -89,7 +108,7 @@ func (pu *ProductUnit) Delete(ctx context.Context, pharmacyID, unitID int64) (*P
 				return nil, fmt.Errorf("%w: %w", err2, err)
 			}
 
-			unit, err2 := pu.productUnitRepo.GetByID(ctx, unitID)
+			unit, err2 := pu.productUnitRepo.GetByID(ctx, pharmacyID, unitID)
 			if err2 != nil {
 				return nil, fmt.Errorf("%w: %w", err2, err)
 			}

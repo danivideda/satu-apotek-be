@@ -5,7 +5,7 @@ ORDER BY "name" ASC;
 
 -- name: ProductUnitsGetByID :one
 SELECT * FROM product_units
-WHERE id = @id;
+WHERE pharmacy_id = @pharmacy_id AND id = @id;
 
 -- name: ProductUnitsCreate :one
 INSERT INTO product_units (pharmacy_id, "name", label)

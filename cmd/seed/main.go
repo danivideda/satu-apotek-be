@@ -35,6 +35,7 @@ func main() {
 	pharmacySvc := service.NewPharmacy(r.Pharmacies)
 	userSvc := service.NewUser(r.Users, pharmacySvc)
 	productSvc := service.NewProduct(r.Products, r.ProductUnits, r.ProductUnitConversions)
+	productUnitSvc := service.NewProductUnit(r.ProductUnits, r.Products, r.ProductUnitConversions)
 
 	// Set Sqids config
 	if err := q.SqidsConfigSet(ctx, cfg.SqidsConfig.Alphabets); err != nil {
@@ -56,7 +57,7 @@ func main() {
 	categories := seedProductCateogries(ctx, productSvc, pharmacies)
 
 	// Seed product_units
-	units := seedProductUnits(ctx, productSvc, pharmacies)
+	units := seedProductUnits(ctx, productUnitSvc, pharmacies)
 
 	// Seed products
 	products := seedProducts(ctx, productSvc, pharmacies, categories, units)
@@ -241,7 +242,7 @@ func pickRandom(seeds [][]string, n int) [][]string {
 	return shuffled[:n]
 }
 
-func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmacies []pharmacySeed) []productUnitSeed {
+func seedProductUnits(ctx context.Context, puSvc *service.ProductUnit, pharmacies []pharmacySeed) []productUnitSeed {
 	// Small units (base / sell unit) — pick 4 random
 	var smallUnitSeeds = [][]string{
 		{"PCS", "Pcs"},
@@ -281,7 +282,7 @@ func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmaci
 		largeUnits := pickRandom(largeUnitSeeds, 3)
 
 		for _, unit := range smallUnits {
-			pUnit, err := productSvc.CreateUnitForPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
+			pUnit, err := puSvc.Create(ctx, pharmacy.ID, unit[1], unit[0])
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -296,7 +297,7 @@ func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmaci
 		}
 
 		for _, unit := range mediumUnits {
-			pUnit, err := productSvc.CreateUnitForPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
+			pUnit, err := puSvc.Create(ctx, pharmacy.ID, unit[1], unit[0])
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -311,7 +312,7 @@ func seedProductUnits(ctx context.Context, productSvc *service.Product, pharmaci
 		}
 
 		for _, unit := range largeUnits {
-			pUnit, err := productSvc.CreateUnitForPharmacyID(ctx, pharmacy.ID, unit[1], unit[0])
+			pUnit, err := puSvc.Create(ctx, pharmacy.ID, unit[1], unit[0])
 			if err != nil {
 				log.Fatal(err)
 			}

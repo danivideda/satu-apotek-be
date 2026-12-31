@@ -147,17 +147,6 @@ func (p *Product) GetAllUnitByPharmacyID(ctx context.Context, pharmacyID int64) 
 	return productUnits, err
 }
 
-func (p *Product) CreateUnitForPharmacyID(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error) {
-	productUnit, err := p.productUnitsRepo.Create(ctx, pharmacyID, name, label)
-	if err != nil {
-		if errors.Is(err, repository.ErrDuplicateValue) {
-			return nil, fmt.Errorf("%w: %w", ErrCreateItem, err)
-		}
-		return nil, err
-	}
-	return productUnit, nil
-}
-
 func (p *Product) DeleteUnitByUnitIDAndPharmacyID(ctx context.Context, unitID, pharmacyID int64) error {
 	err := p.productUnitsRepo.Delete(ctx, unitID, pharmacyID)
 	return err

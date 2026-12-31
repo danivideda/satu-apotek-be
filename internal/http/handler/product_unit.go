@@ -22,14 +22,64 @@ func newProductUnitHandler(productUnitSvc *service.ProductUnit) *productUnitHand
 
 func (h *productUnitHandler) Get(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	productUnit, err := middleware.ProductUnitFromCtx(ctx)
+
+	authPharmacy, err := middleware.AuthPharmacyFromCtx(ctx)
 	if err != nil {
 		json.ResponseInternalServerError(w, r, err)
 		return
 	}
 
+	unitID, err := strconv.ParseInt(chi.URLParam(r, "unitID"), 10, 64)
+	if err != nil {
+		json.ResponseBadRequest(w, r, err)
+		return
+	}
+
+	productUnit, err := h.puSvc.GetByID(ctx, authPharmacy.PharmacyID, unitID)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			json.ResponseNotFound(w, r, err)
+			return
+		default:
+			json.ResponseInternalServerError(w, r, err)
+		}
+		return
+	}
+
 	productUnit.PharmacyID = 0 // don't expose PharmacyID to user
 	if err := json.ResponseOK(w, productUnit); err != nil {
+		json.ResponseInternalServerError(w, r, err)
+		return
+	}
+}
+
+func (h *productUnitHandler) Create(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	authPharmacy, err := middleware.AuthPharmacyFromCtx(ctx)
+	if err != nil {
+		json.ResponseUnauthorized(w, r, err)
+		return
+	}
+
+	var payload struct {
+		Name  string `json:"name" validate:"required"`
+		Label string `json:"label" validate:"required"`
+	}
+	if ok := parseAndValidateJSONPayload(w, r, &payload); !ok {
+		return
+	}
+	newUnit, err := h.puSvc.Create(ctx, authPharmacy.PharmacyID, payload.Name, payload.Label)
+	if err != nil {
+		if errors.Is(err, repository.ErrDuplicateValue) {
+			json.ResponseConflict(w, r, err)
+			return
+		}
+		json.ResponseInternalServerError(w, r, err)
+		return
+	}
+
+	if err := json.ResponseCreated(w, newUnit); err != nil {
 		json.ResponseInternalServerError(w, r, err)
 		return
 	}

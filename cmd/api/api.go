@@ -130,17 +130,19 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 				r.Post("/create", app.handler.Product.Create)
 
 				r.Route("/{productID}", func(r chi.Router) {
+					// TODO: delete productCtx middleware, because it's only needed for GET.
+					// --- The method CREATE, DELETE, and PATCH doesn't need the context
 					r.Use(app.middleware.ProductCtx)
 					// TODO: Add guard to check the product belongs to current authd pharmacyID
+					// REVISED: Don't add the guard, just use repository with pharmacyID everytime
 					r.Get("/", app.handler.Product.GetByID)
 				})
 			})
 
 			r.Route("/product-units", func(r chi.Router) {
 				r.Get("/", app.handler.Product.GetAllUnitByPharmacyID)
-				r.Post("/", app.handler.Product.CreateUnit)
+				r.Post("/", app.handler.ProductUnit.Create)
 				r.Route("/{unitID}", func(r chi.Router) {
-					r.Use(app.middleware.ProductUnitCtx)
 					r.Get("/", app.handler.ProductUnit.Get)
 					r.Patch("/", app.handler.ProductUnit.Update)
 					r.Delete("/", app.handler.ProductUnit.Delete)

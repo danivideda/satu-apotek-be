@@ -54,11 +54,16 @@ func (q *Queries) ProductUnitsDelete(ctx context.Context, arg ProductUnitsDelete
 
 const productUnitsGetByID = `-- name: ProductUnitsGetByID :one
 SELECT id, pharmacy_id, label, name, created_at, updated_at FROM product_units
-WHERE id = $1
+WHERE pharmacy_id = $1 AND id = $2
 `
 
-func (q *Queries) ProductUnitsGetByID(ctx context.Context, id int64) (ProductUnit, error) {
-	row := q.db.QueryRow(ctx, productUnitsGetByID, id)
+type ProductUnitsGetByIDParams struct {
+	PharmacyID int64 `json:"pharmacy_id"`
+	ID         int64 `json:"id"`
+}
+
+func (q *Queries) ProductUnitsGetByID(ctx context.Context, arg ProductUnitsGetByIDParams) (ProductUnit, error) {
+	row := q.db.QueryRow(ctx, productUnitsGetByID, arg.PharmacyID, arg.ID)
 	var i ProductUnit
 	err := row.Scan(
 		&i.ID,
