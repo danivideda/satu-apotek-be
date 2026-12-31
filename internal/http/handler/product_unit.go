@@ -43,6 +43,12 @@ func (h *productUnitHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	unitID, err := strconv.ParseInt(chi.URLParam(r, "unitID"), 10, 64)
+	if err != nil {
+		json.ResponseBadRequest(w, r, err)
+		return
+	}
+
 	var payload struct {
 		LabelDoUpdate bool   `json:"label_do_update"`
 		Label         string `json:"label"`
@@ -55,12 +61,25 @@ func (h *productUnitHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	updatedProductUnit, err := h.puSvc.Update(ctx, service.ProductUnitUpdateInput{
-		LabelDoUpdate: payload.LabelDoUpdate,
-		Label:         payload.Label,
-		NameDoUpdate:  payload.NameDoUpdate,
-		Name:          payload.Name,
+		UnitID: unitID,
+		Label:  payload.Label,
+		Name:   payload.Name,
+
 		PharmacyID:    authPharmacy.PharmacyID,
+		NameDoUpdate:  payload.NameDoUpdate,
+		LabelDoUpdate: payload.LabelDoUpdate,
 	})
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			json.ResponseNotFound(w, r, err)
+		case errors.Is(err, repository.ErrDuplicateValue):
+			json.ResponseBadRequest(w, r, err)
+		default:
+			json.ResponseInternalServerError(w, r, err)
+		}
+		return
+	}
 
 	updatedProductUnit.PharmacyID = 0
 	if err := json.ResponseOK(w, updatedProductUnit); err != nil {

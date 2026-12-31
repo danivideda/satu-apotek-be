@@ -110,7 +110,7 @@ SET
   label = CASE WHEN $1::boolean THEN $2 ELSE label END,
   "name" = CASE WHEN $3::boolean THEN $4 ELSE "name" END,
   updated_at = CASE WHEN ($1 OR $3) THEN NOW() else updated_at END
-WHERE pharmacy_id = $5 RETURNING id, pharmacy_id, label, name, created_at, updated_at
+WHERE pharmacy_id = $5 AND id = $6 RETURNING id, pharmacy_id, label, name, created_at, updated_at
 `
 
 type ProductUnitsUpdateParams struct {
@@ -119,6 +119,7 @@ type ProductUnitsUpdateParams struct {
 	NameDoUpdate  bool   `json:"name_do_update"`
 	Name          string `json:"name"`
 	PharmacyID    int64  `json:"pharmacy_id"`
+	UnitID        int64  `json:"unit_id"`
 }
 
 func (q *Queries) ProductUnitsUpdate(ctx context.Context, arg ProductUnitsUpdateParams) (ProductUnit, error) {
@@ -128,6 +129,7 @@ func (q *Queries) ProductUnitsUpdate(ctx context.Context, arg ProductUnitsUpdate
 		arg.NameDoUpdate,
 		arg.Name,
 		arg.PharmacyID,
+		arg.UnitID,
 	)
 	var i ProductUnit
 	err := row.Scan(

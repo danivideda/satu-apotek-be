@@ -88,8 +88,8 @@ type ProductUnitsRepository interface {
 	GetByPharmacyID(ctx context.Context, pharmacyID int64) (*[]dbsqlc.ProductUnit, error)
 	GetByID(ctx context.Context, id int64) (*dbsqlc.ProductUnit, error)
 	Create(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error)
-	Update(ctx context.Context, pharmacyID, unitID int64, name, label string, nameDoUpdate, labelDoUpdate bool) (*dbsqlc.ProductUnit, error)
-	Delete(ctx context.Context, id, pharmacyID int64) error
+	Update(ctx context.Context, pharmacyID, id int64, name, label string, nameDoUpdate, labelDoUpdate bool) (*dbsqlc.ProductUnit, error)
+	Delete(ctx context.Context, pharmacyID, id int64) error
 }
 
 type ProductUnitConversionsRepository interface {
@@ -110,7 +110,7 @@ func New(db *pgxpool.Pool, cs *CacheStore) Repository {
 		UserSessions:     &userSessionsRepo{queries: q},
 
 		Products:               &productsRepo{queries: q},
-		ProductUnits:           &productUnitsRepo{queries: q},
+		ProductUnits:           &productUnitRepo{queries: q},
 		ProductUnitConversions: &productUnitConversionsRepo{queries: q},
 
 		CacheStore: cs,

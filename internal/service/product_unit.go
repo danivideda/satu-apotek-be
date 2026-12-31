@@ -59,9 +59,6 @@ type ProductUnitUpdateInput struct {
 func (pu *ProductUnit) Update(ctx context.Context, in ProductUnitUpdateInput) (*ProductUnitOutput, error) {
 	updated, err := pu.productUnitRepo.Update(ctx, in.PharmacyID, in.UnitID, in.Name, in.Label, in.NameDoUpdate, in.LabelDoUpdate)
 	if err != nil {
-		if errors.Is(err, repository.ErrNotFound) || errors.Is(err, repository.ErrDuplicateValue) {
-			return nil, err
-		}
 		return nil, err
 	}
 	return &ProductUnitOutput{
@@ -82,7 +79,7 @@ type ProductUnitDeleteOutput struct {
 }
 
 func (pu *ProductUnit) Delete(ctx context.Context, pharmacyID, unitID int64) (*ProductUnitDeleteOutput, error) {
-	err := pu.productUnitRepo.Delete(ctx, unitID, pharmacyID)
+	err := pu.productUnitRepo.Delete(ctx, pharmacyID, unitID)
 	var output ProductUnitDeleteOutput
 	if err != nil {
 		switch {

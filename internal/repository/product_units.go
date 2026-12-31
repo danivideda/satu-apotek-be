@@ -6,11 +6,11 @@ import (
 	"github.com/danivideda/satu-apotek-be/internal/dbsqlc"
 )
 
-type productUnitsRepo struct {
+type productUnitRepo struct {
 	queries *dbsqlc.Queries
 }
 
-func (r *productUnitsRepo) GetByPharmacyID(ctx context.Context, pharmacyID int64) (*[]dbsqlc.ProductUnit, error) {
+func (r *productUnitRepo) GetByPharmacyID(ctx context.Context, pharmacyID int64) (*[]dbsqlc.ProductUnit, error) {
 	productUnits, err := r.queries.ProductUnitsGetByPharmacyID(ctx, pharmacyID)
 	if err != nil {
 		if isNotFoundError(err) {
@@ -23,7 +23,7 @@ func (r *productUnitsRepo) GetByPharmacyID(ctx context.Context, pharmacyID int64
 	return &productUnits, nil
 }
 
-func (r *productUnitsRepo) GetByID(ctx context.Context, id int64) (*dbsqlc.ProductUnit, error) {
+func (r *productUnitRepo) GetByID(ctx context.Context, id int64) (*dbsqlc.ProductUnit, error) {
 	productUnit, err := r.queries.ProductUnitsGetByID(ctx, id)
 	if err != nil {
 		if isNotFoundError(err) {
@@ -34,7 +34,7 @@ func (r *productUnitsRepo) GetByID(ctx context.Context, id int64) (*dbsqlc.Produ
 	return &productUnit, err
 }
 
-func (r *productUnitsRepo) Create(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error) {
+func (r *productUnitRepo) Create(ctx context.Context, pharmacyID int64, name, label string) (*dbsqlc.ProductUnit, error) {
 	productUnit, err := r.queries.ProductUnitsCreate(ctx, dbsqlc.ProductUnitsCreateParams{
 		PharmacyID: pharmacyID,
 		Name:       name,
@@ -50,9 +50,9 @@ func (r *productUnitsRepo) Create(ctx context.Context, pharmacyID int64, name, l
 	return &productUnit, nil
 }
 
-func (r *productUnitsRepo) Delete(ctx context.Context, unitID, pharmacyID int64) error {
+func (r *productUnitRepo) Delete(ctx context.Context, pharmacyID, id int64) error {
 	n, err := r.queries.ProductUnitsDelete(ctx, dbsqlc.ProductUnitsDeleteParams{
-		UnitID:     unitID,
+		UnitID:     id,
 		PharmacyID: pharmacyID,
 	})
 	switch {
@@ -65,13 +65,15 @@ func (r *productUnitsRepo) Delete(ctx context.Context, unitID, pharmacyID int64)
 	}
 }
 
-func (r *productUnitsRepo) Update(ctx context.Context, ID, pharmacyID int64, name, label string, nameDoUpdate, labelDoUpdate bool) (*dbsqlc.ProductUnit, error) {
+func (r *productUnitRepo) Update(ctx context.Context, pharmacyID, id int64, name, label string, nameDoUpdate, labelDoUpdate bool) (*dbsqlc.ProductUnit, error) {
 	updated, err := r.queries.ProductUnitsUpdate(ctx, dbsqlc.ProductUnitsUpdateParams{
+		UnitID: id,
+		Label:  label,
+		Name:   name,
+
 		PharmacyID:    pharmacyID,
-		LabelDoUpdate: labelDoUpdate,
-		Label:         label,
 		NameDoUpdate:  nameDoUpdate,
-		Name:          name,
+		LabelDoUpdate: labelDoUpdate,
 	})
 	if err != nil {
 		switch {

@@ -142,7 +142,7 @@ func (app *application) mount(corsConfig config.CORSConfig) http.Handler {
 				r.Route("/{unitID}", func(r chi.Router) {
 					r.Use(app.middleware.ProductUnitCtx)
 					r.Get("/", app.handler.ProductUnit.Get)
-					// r.Patch("/", app.handler.Product.CreateUnit)
+					r.Patch("/", app.handler.ProductUnit.Update)
 					r.Delete("/", app.handler.ProductUnit.Delete)
 				})
 			})
